@@ -8,16 +8,17 @@
 <meta name="theme-color" content="#121212">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='26' height='26' rx='6' fill='%23f9df6d'/%3E%3Crect x='34' y='4' width='26' height='26' rx='6' fill='%23a0c35a'/%3E%3Crect x='4' y='34' width='26' height='26' rx='6' fill='%23b0c4ef'/%3E%3Crect x='34' y='34' width='26' height='26' rx='6' fill='%23ba81c5'/%3E%3Ccircle cx='47' cy='47' r='7' fill='none' stroke='%23121212' stroke-width='4'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://connections-photobooth-pi.vercel.app/">
 <meta property="og:title" content="Connections Photobooth: group four, strike a pose">
 <meta property="og:description" content="Sort 16 words into four groups using hand tracking. Every guess snaps a photo, and you take home a photostrip.">
-<meta property="og:image" content="og-image.png">
+<meta property="og:image" content="https://connections-photobooth-pi.vercel.app/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Connections Photobooth logo with four colored tiles next to a decorated photostrip">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Connections Photobooth: group four, strike a pose">
 <meta name="twitter:description" content="Sort 16 words into four groups using hand tracking. Every guess snaps a photo, and you take home a photostrip.">
-<meta name="twitter:image" content="og-image.png">
+<meta name="twitter:image" content="https://connections-photobooth-pi.vercel.app/og-image.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-franklin@5/400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-franklin@5/600.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/libre-franklin@5/700.css">
@@ -562,7 +563,7 @@ function spaced(x,txt,X,Y,sp){const w=[...txt].reduce((a,ch)=>a+x.measureText(ch
 async function buildStrip(won){
   try{await Promise.all(['800 24px "Libre Franklin"','600 16px "Libre Franklin"','700 58px "Libre Baskerville"'].map(f=>document.fonts.load(f)))}catch(e){}
   const order=[...S.solved,...[0,1,2,3].filter(g=>!S.solved.includes(g))];
-  const W=720,HEAD=260,CW=580,PH=Math.round((CW-40)*.75),CH=20+PH+104,GAP=50,FOOT=340;
+  const W=720,HEAD=260,CW=580,PH=Math.round((CW-40)*.75),CH=20+PH+104,GAP=50,FOOT=400;
   const H=HEAD+4*CH+3*GAP+50+FOOT;
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),R=rng(Date.now());
   x.textBaseline='alphabetic';x.textAlign='center';
@@ -655,7 +656,7 @@ async function buildStrip(won){
 
   // footer ticket
   const fy=HEAD+4*CH+3*GAP+50;
-  rr(x,46,fy,W-92,FOOT-60,16);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#121212';x.stroke();
+  rr(x,46,fy,W-92,280,16);x.fillStyle='#fff';x.fill();x.lineWidth=2;x.strokeStyle='#121212';x.stroke();
   x.fillStyle='#fbf6ea';[[46,fy+120],[W-46,fy+120]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,16,0,7);x.fill()});
   x.setLineDash([8,6]);x.beginPath();x.moveTo(70,fy+120);x.lineTo(W-70,fy+120);x.strokeStyle='#c9c4b5';x.stroke();x.setLineDash([]);
   x.fillStyle='#121212';x.font='700 32px "Libre Baskerville",Georgia,serif';
@@ -676,7 +677,15 @@ async function buildStrip(won){
   S.guesses.forEach((row,r)=>row.forEach((l,j)=>{rr(x,gx+j*(sq+sg),gy+r*(sq+sg),sq,sq,3);x.fillStyle=COLORS[l];x.fill()}));
   x.fillStyle='#121212';x.font='800 13px "Libre Franklin",sans-serif';spaced(x,'SAY CHEESE',W/2,sy-6,4);
   x.fillStyle='#5a594e';x.font='600 13px "Libre Franklin",sans-serif';spaced(x,`${S.solved.length} SOLVED · ${4-S.solved.length} MISSED`,W/2,sy+18,2);
-  x.fillStyle='#121212';x.font='800 12px "Libre Franklin",sans-serif';spaced(x,'CONNECTIONS PHOTOBOOTH',W/2,H-44,6);
+  // play-it link pill
+  {const lab='PLAY IT',url='https://connections-photobooth-pi.vercel.app/';
+   x.font='800 15px "Libre Franklin",sans-serif';const lw=x.measureText(lab).width+10*6;
+   x.font='700 17px "Libre Franklin",sans-serif';const uw=x.measureText(url).width;
+   const pw2=lw+uw+48,px2=(W-pw2)/2,py2=fy+302;
+   rr(x,px2,py2,pw2,46,23);x.fillStyle='#121212';x.fill();
+   rr(x,px2+6,py2+6,lw+18,34,17);x.fillStyle=COLORS[0];x.fill();
+   x.fillStyle='#121212';x.font='800 15px "Libre Franklin",sans-serif';spaced(x,lab,px2+6+(lw+18)/2,py2+29,6);
+   x.fillStyle='#fff';x.font='700 17px "Libre Franklin",sans-serif';x.textAlign='left';x.fillText(url,px2+lw+36,py2+29);x.textAlign='center';}
   return c.toDataURL('image/png');
 }
 
@@ -687,10 +696,11 @@ async function finish(won){
   const img=$('stripImg'),btns=$('fbtns');img.classList.remove('out');btns.classList.remove('show');
   const url=await buildStrip(won);img.src=url;await img.decode().catch(()=>{});
   $('finale').classList.add('show');$('finale').scrollTop=0;
-  await sleep(500);void img.offsetWidth;img.classList.add('out');
-  await sleep(3700);
-  $('finSub').textContent='Grab your strip before someone else does!';btns.classList.add('show');
   $('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='connections-photostrip.png';document.body.appendChild(a);a.click();a.remove()};
+  await sleep(500);void img.offsetWidth;img.classList.add('out');
+  btns.classList.add('show');
+  await sleep(3700);
+  $('finSub').textContent='Grab your strip before someone else does!';
 }
 
 /* ---------- start ---------- */
